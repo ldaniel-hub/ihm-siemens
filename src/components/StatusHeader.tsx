@@ -2,6 +2,9 @@ import type { HmiTelemetry } from '../domain/hmi';
 
 interface StatusHeaderProps {
   telemetry: HmiTelemetry;
+  stationLabel?: string;
+  rawStatus?: string;
+  rawConnectionState?: string;
 }
 
 function readinessLabel(value: HmiTelemetry['safetyOk']): string {
@@ -22,14 +25,25 @@ function machineStateClass(state: HmiTelemetry['machineState']): string {
   return 'smart-status-pill smart-status-pill--warning';
 }
 
-export function StatusHeader({ telemetry }: StatusHeaderProps) {
+export function StatusHeader({
+  telemetry,
+  stationLabel,
+  rawStatus,
+  rawConnectionState,
+}: StatusHeaderProps) {
   return (
     <header className="smart-card">
-      <h2 className="smart-card-title">Indicadores de estado</h2>
+      <h2 className="smart-card-title">
+        Indicadores de estado{stationLabel ? ` — ${stationLabel}` : ''}
+      </h2>
       <div className="ihm-status-grid">
         <div>
           <span className="ihm-status-label">Estado da máquina</span>
-          <span className={machineStateClass(telemetry.machineState)}>{telemetry.machineState}</span>
+          <span className={machineStateClass(telemetry.machineState)}>
+            {rawStatus && rawStatus !== telemetry.machineState
+              ? `${telemetry.machineState} (${rawStatus})`
+              : telemetry.machineState}
+          </span>
         </div>
         <div>
           <span className="ihm-status-label">Modo</span>
@@ -49,10 +63,14 @@ export function StatusHeader({ telemetry }: StatusHeaderProps) {
         </div>
         <div>
           <span className="ihm-status-label">Conexão</span>
-          <span className={telemetry.connectionState === 'CONNECTED'
-            ? 'smart-status-pill smart-status-pill--ok'
-            : 'smart-status-pill smart-status-pill--warning'}>
-            {telemetry.connectionState}
+          <span
+            className={
+              telemetry.connectionState === 'CONNECTED'
+                ? 'smart-status-pill smart-status-pill--ok'
+                : 'smart-status-pill smart-status-pill--warning'
+            }
+          >
+            {rawConnectionState ?? telemetry.connectionState}
           </span>
         </div>
       </div>

@@ -1,25 +1,26 @@
 # IHM Siemens — Módulo G2
 
-The interface currently runs in **local mock mode only**. It does not subscribe to PLC
-telemetry or publish commands to `@ffe-senai/smart40`.
+Interface da IHM Siemens integrada ao barramento de eventos `@ffe-senai/smart40`
+para operação no App Shell (`ffe-senai/estacao-smart`), com modo de simulação local
+(mock) preservado para testes isolados.
 
-## Integration boundary
+## Integração com o repositório núcleo (`estacao-smart`)
 
-- `src/domain/hmi.ts` contains the internal UI model and alarm lifecycle rules.
-- `src/mocks/hmiDevMocks.ts` provides explicit development scenarios.
-- `src/adapters/smart40Adapter.ts` defines the future integration boundary and fails
-  explicitly until the Group 1 contract is approved.
+- `src/adapters/smart40Adapter.ts` assina os eventos `machine.telemetry`,
+  `robot.telemetry`, `connection.state`, `command.ack` e `smart40-safe-state`
+  do App Shell e publica comandos `command.requested` com `station`, `action`,
+  `sourceModule: 'ihm'` e `simulation`.
+- `src/domain/hmi.ts` contém o modelo interno de UI e regras de ciclo de vida de alarmes.
+- `src/mocks/hmiDevMocks.ts` mantém os cenários locais de desenvolvimento.
+- `src/ModuleBridge.tsx` e `vite.config.ts` expõem o remote Module Federation (`smart40` → `.` → `dist/remoteEntry.js`).
 
-Do not map undocumented fields or infer robot home from joint angles. Alarm ACK is local
-operator acknowledgement only; RESET does not clear alarms or change machine state.
+> Não inferimos `robotAtHome` a partir de ângulos de juntas nem mapeamos campos fora do contrato.
+> ACK de alarme na lista é ciência local do operador; `RESET` é enviado ao barramento e a
+> normalização depende da telemetria retornada pelo agente/CLP.
 
-## Development and validation
+## Desenvolvimento e validação
 
-- `npm run dev` starts the local interface.
-- `npm test` runs domain-level unit tests.
-- `npm run check` runs TypeScript and ESLint.
-- `npm run build` validates and builds the remote module.
-
-The mock badge is intentional. Remove it only after the approved contract, transport,
-module readiness, safety/home signals and connection-loss ownership are integrated and
-tested.
+- `npm run dev` inicia a interface local na porta `5001`.
+- `npm test` executa os testes unitários (`src/**/*.test.ts`).
+- `npm run check` executa TypeScript (`tsc --noEmit`) e ESLint.
+- `npm run build` valida e gera o bundle em `dist/remoteEntry.js`.
