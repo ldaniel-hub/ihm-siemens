@@ -68,7 +68,7 @@ export interface Smart40Adapter {
   ): { commandId: string; action: BusCommandAction } | null;
 }
 
-type MachineTelemetryDataV2 = MachineTelemetryEvent['data'] & {
+type MachineTelemetryDataV2 = Omit<MachineTelemetryEvent['data'], 'status'> & {
   station?: StationId;
   status: MachineStatus | 'OFFLINE';
 };
